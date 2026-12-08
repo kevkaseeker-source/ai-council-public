@@ -70,7 +70,7 @@ function activate(context) {
     const raw = listSessions(events, now, titleOf);
     for (const s of raw) { const f = sessionFile(s.sessionId); if (f) { if (!cwdCache.has(f)) cwdCache.set(f, readCwd(f)); s.cwd = cwdCache.get(f); } }
     const windowPath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || null, windowArea = classify(windowPath);
-    // Privacy: in a Staex window, private sessions show neither title, folder, tree, log nor history (unless revealed).
+    // Privacy: in a Work window, private sessions show neither title, folder, tree, log nor history (unless revealed).
     const hiddenIds = new Set(applyPrivacy(raw, windowArea, { revealed }).filter(s => s.hidden).map(s => s.sessionId));
     const sessions = applyPrivacy(raw, windowArea, { revealed, areaFilter })
       .map(s => s.hidden || s.area.id === 'unbekannt' ? s : { ...s, title: `${s.area.icon} ${s.title}` });
@@ -111,7 +111,7 @@ function activate(context) {
       const ids = String(l.bereich || 'alle').split(',').map(x => x.trim()).filter(Boolean);
       for (const id of ids.includes('alle') ? profiles.map(p => p.id) : ids) syncByProfile[id] = (syncByProfile[id] || 0) + 1;
     }
-    const tische = listTische(root()).filter(t => !(t.vertraulich && windowArea.id === 'staex' && !revealed)); // wie private Blasen: im Staex-Fenster ausblenden
+    const tische = listTische(root()).filter(t => !(t.vertraulich && windowArea.id === 'work' && !revealed)); // wie private Blasen: im Work-Fenster ausblenden
     const universe = buildUniverse({ bereiche, profile: profiles, learnings, agents: reduced.agents, agentCwd, agentUrl, flows, ordner: expanded.ordner, opusInstances: opus, git: gitStatus, syncByProfile, tische, windowArea, revealed, now });
     universe.layout = context.globalState.get('council.layout') || {};
     lastInventoryCtx = { events: visible, sessionCwd: cwdOfSession, visibleIds: new Set(universe.nodes.filter(n => n.kind === 'bereich').map(n => n.id.slice(2))) };
@@ -140,7 +140,7 @@ function activate(context) {
   function loadAux() { refreshAux(); expandedCache = null; post(); }
   // owner = WebviewView or WebviewPanel (only these have onDidDispose; a Webview itself does not)
   function handler(webview, owner) { hosts.add(webview); owner.onDidDispose(() => { hosts.delete(webview); if (openTisch?.webview === webview) openTisch = null; revealed = false; }); webview.onDidReceiveMessage(async m => {
-    if (m.type === 'tisch') { const id = String(m.id || ''); let dir = tischPfad(root(), id); if (dir && readTisch(dir).meta?.vertraulich === true && classify(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || null).id === 'staex' && !revealed) dir = null; openTisch = dir ? { id, dir, webview } : null; if (dir) webview.postMessage({ type: 'tischDetail', tisch: { id, ...readTisch(dir) } }); return; }
+    if (m.type === 'tisch') { const id = String(m.id || ''); let dir = tischPfad(root(), id); if (dir && readTisch(dir).meta?.vertraulich === true && classify(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || null).id === 'work' && !revealed) dir = null; openTisch = dir ? { id, dir, webview } : null; if (dir) webview.postMessage({ type: 'tischDetail', tisch: { id, ...readTisch(dir) } }); return; }
     if (m.type === 'chatStop') { const job = chats.get(String(m.id || '')); if (job) job.child.kill(); return; }
     if (m.type === 'chatSend' || m.type === 'handoffRun') {
       const b = bereiche.find(x => x.id === String(m.id || ''));
@@ -182,7 +182,7 @@ function activate(context) {
     if (m.type === 'resetLayout') { await context.globalState.update('council.layout', {}); post(); return; }
     if (m.type === 'revealFolder') { const d = folderDirs.get(String(m.id || '')); if (d && d[0]) try { await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(d[0])); } catch {} return; }
     if (m.type === 'openLearning') { try { const f = path.join(root(), 'learnings', `${path.basename(String(m.key))}.md`); await vscode.window.showTextDocument(vscode.Uri.file(f)); } catch {} }
-    if (m.type === 'areaFilter') { areaFilter = ['alle', 'staex', 'privat'].includes(m.value) ? m.value : 'alle'; post(); return; }
+    if (m.type === 'areaFilter') { areaFilter = ['alle', 'work', 'privat'].includes(m.value) ? m.value : 'alle'; post(); return; }
     if (m.type === 'revealPrivate') { revealed = !!m.on; post(); return; }
     if (m.type === 'toggleFavorite') { const p = String(m.path || ''); const f = favorites(); const has = f.some(x => normalize(x) === normalize(p)); await context.globalState.update('council.favorites', has ? f.filter(x => normalize(x) !== normalize(p)) : [...f, p]); post(); return; }
     if (m.type === 'openFolder') { const p = String(m.path || ''); if (p && fs.existsSync(p)) await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(p), { forceNewWindow: true }); else vscode.window.showWarningMessage('Ordner nicht gefunden: ' + p); return; }

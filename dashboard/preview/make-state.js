@@ -11,10 +11,10 @@ const root = path.join(__dirname, '..', '..');
 const { events } = parseEventLines(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'sessions', 'events.jsonl'), 'utf8'));
 const now = new Date('2026-10-20T10:10:00Z');
 const externalSession = assignExternal(events);
-const area = { id: 'staex', label: 'Staex', icon: '🏢' };
+const area = { id: 'work', label: 'Work', icon: '🏢' };
 const sessions = [
-  { sessionId: 's1', title: '🏢 Video-Kreation mit Google Flow', active: true, lastTs: '2026-10-20T10:09:30.000Z', cwd: 'G:/Drive/staex all 2026', area, hidden: false },
-  { sessionId: 's2', title: '🏢 CRM und Produkt', active: false, lastTs: '2026-10-20T09:01:00.000Z', cwd: 'G:/Drive/staex all 2026', area, hidden: false },
+  { sessionId: 's1', title: '🏢 Video-Kreation mit Google Flow', active: true, lastTs: '2026-10-20T10:09:30.000Z', cwd: 'G:/Drive/company drive', area, hidden: false },
+  { sessionId: 's2', title: '🏢 CRM und Produkt', active: false, lastTs: '2026-10-20T09:01:00.000Z', cwd: 'G:/Drive/company drive', area, hidden: false },
 ];
 const trees = { '*': buildTree(events, { session: null, title: 'Alle', now, externalSession }) };
 for (const s of sessions) trees[s.sessionId] = buildTree(events, { session: s.sessionId, title: s.title, now, externalSession });
@@ -40,7 +40,7 @@ const state = {
   log: events.map(e => ({ ...e, session: e.session || externalSession.get(e.run) || null })),
   graph: buildGraph(learnings), notes: [], newKeys, learningsList,
   history: [], historyInfo: null, areaFilter: 'alle',
-  folders: { current: { path: 'G:/Drive/staex all 2026', area }, favorites: [], recent: [], privateHidden: true, revealed: false },
+  folders: { current: { path: 'G:/Drive/company drive', area }, favorites: [], recent: [], privateHidden: true, revealed: false },
   today: { openai: 146000, xai: 0, anthropic: 12000 },
 };
 state.universe = require('../src/universe').buildUniverse({

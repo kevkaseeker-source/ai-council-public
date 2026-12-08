@@ -63,10 +63,10 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\council-retro
 
 - Installieren: in `dashboard/` `npx --yes @vscode/vsce@3 package --allow-missing-repository --skip-license -o council-dashboard.vsix`, dann `code --install-extension council-dashboard.vsix --force` und Fenster neu laden.
 - Öffnen: `Strg+Alt+C` → Council rechts neben dem Claude-Chat (weitere Befehle: „Council: Über dem Chat öffnen“, „… Als eigenes Fenster öffnen“).
-- Oben: Sitzung wählen (alle Claude-Chat-Tabs, mit Bereich 🏢 Staex / 🔒 Privat / 🟠 Kevin's stuff), „→ zum Tab“, ⚙ (Ordner wechseln → neues Fenster, Bereichsfilter, private Sitzungen anzeigen, Tokens heute).
+- Oben: Sitzung wählen (alle Claude-Chat-Tabs, mit Bereich 🏢 Work / 🔒 Privat / 🟠 Kevin's stuff), „→ zum Tab“, ⚙ (Ordner wechseln → neues Fenster, Bereichsfilter, private Sitzungen anzeigen, Tokens heute).
 - Mitte: Organigramm – Opus oben, darunter Extern (Codex, Grok) und Claude-Helfer nach Tätigkeit; Klick auf einen Avatar zeigt Details/Gedanken.
 - Unten: **Aktivität** (neueste oben, Klick zeigt Volltext), **Erkenntnisse** (Lernpunkte nach Arbeitsfeld, Suche), **Universum** (3D: ziehen dreht, Mausrad zoomt, Klick → Details; Knopf „3D“ schaltet auf das 2D-Netz mit Notizen, abarbeiten mit `/council-learn notes`). Bereiche kommen aus `bereiche/*.json` (nur lokal, gitignored: Pfade, Ziele, `extern: false` = nur Claude-Worker, `status: pause`), Team-Profile aus `profile/*.json`.
-- Privatschutz: in einem Staex-Fenster erscheinen private Sitzungen nur als „🔒 Privat“ ohne Titel, Verlauf oder Log, bis man sie im ⚙-Menü einblendet.
+- Privatschutz: in einem Work-Fenster erscheinen private Sitzungen nur als „🔒 Privat“ ohne Titel, Verlauf oder Log, bis man sie im ⚙-Menü einblendet.
 - UI-Vorschau ohne VS Code: `node dashboard/preview/shot.mjs <ordner> 700 900` (Screenshots je Tab mit Beispieldaten).
 - Liest nur lokale Dateien (`logs/`, `learnings/`, `notes/`, Claude-Protokolle für Modell/Gedanken der Unteragenten); kein Netzwerk.
 - Tests: `node --test dashboard/test/*.test.js` (Windows: mit `*.test.js`). Vorschau: `node dashboard/preview/shot.mjs <ordner>`, Bestandsliste: `node dashboard/preview/shot-inventory.mjs <ordner>`.

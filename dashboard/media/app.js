@@ -107,17 +107,17 @@ function renderMenu() {
       `${esc(folder.path.split(/[\\/]/).filter(Boolean).pop() || folder.path)}</span>` +
       `<button data-fav="${esc(folder.path)}">${folder.favorite ? '★' : '☆'}</button>` +
       `<button data-open="${esc(folder.path)}">Öffnen</button></div>`).join('');
-  const staex = current?.area?.id === 'staex';
+  const work = current?.area?.id === 'work';
   const today = data.today || {};
   $('#menu').innerHTML = `<h4>Ordner</h4><div class="current-folder">` +
     `${current ? esc(current.area?.icon || '📁') + ' ' +
       esc(current.path.split(/[\\/]/).filter(Boolean).pop() || current.path) : 'Kein Ordner'}</div>` +
     `${folderRows}<button class="button" data-pick>Anderen Ordner…</button>` +
     '<small class="muted">öffnet in neuem Fenster</small><h4>Bereich</h4>' +
-    `${[['alle', 'Alle'], ['staex', 'nur Staex'], ['privat', 'nur Privat']].map(([value, label]) =>
+    `${[['alle', 'Alle'], ['work', 'nur Work'], ['privat', 'nur Privat']].map(([value, label]) =>
       `<label><input type="radio" name="area" value="${value}" ` +
       `${area === value ? 'checked' : ''}> ${label}</label>`).join('')}` +
-    `${staex ? `<h4>Datenschutz</h4><label><input type="checkbox" id="private" ` +
+    `${work ? `<h4>Datenschutz</h4><label><input type="checkbox" id="private" ` +
       `${folders.revealed ? 'checked' : ''}> Private Sitzungen anzeigen</label>` : ''}` +
     `<h4>Heute</h4><div class="muted today">Codex ${tokenFormat(today.openai)} · ` +
     `Grok ${tokenFormat(today.xai)} · Claude-Helfer ${tokenFormat(today.anthropic)} Tokens</div>`;

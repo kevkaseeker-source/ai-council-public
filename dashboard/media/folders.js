@@ -19,8 +19,8 @@
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <span${pathTitle}>📁 Verbunden: ${esc(h, connected)}</span>
         <button type="button" data-action="toggle" style="${buttonStyle}">Ordner wechseln…</button>
-        ${[['alle','Alle'],['staex','🏢 Staex'],['privat','🔒 Privat']].map(([value,label]) => `<button type="button" data-filter="${value}" style="${filter === value ? selectedStyle : ''}">${esc(h,label)}</button>`).join('')}
-        ${folders.privateHidden ? `<button type="button" data-reveal="true" style="${buttonStyle}">🔒 privat anzeigen</button>` : current && current.area.id === 'staex' && folders.revealed ? `<button type="button" data-reveal="false" style="${buttonStyle}">privat ausblenden</button>` : ''}
+        ${[['alle','Alle'],['work','🏢 Work'],['privat','🔒 Privat']].map(([value,label]) => `<button type="button" data-filter="${value}" style="${filter === value ? selectedStyle : ''}">${esc(h,label)}</button>`).join('')}
+        ${folders.privateHidden ? `<button type="button" data-reveal="true" style="${buttonStyle}">🔒 privat anzeigen</button>` : current && current.area.id === 'work' && folders.revealed ? `<button type="button" data-reveal="false" style="${buttonStyle}">privat ausblenden</button>` : ''}
       </div>`;
     if (open) {
       const row = item => `<div style="display:flex;align-items:center;gap:6px;padding:4px 2px">

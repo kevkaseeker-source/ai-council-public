@@ -41,6 +41,6 @@ test('long messages are cut to 4000 chars', () => {
 test('missing file -> empty', () => assert.deepEqual(readHistory(join(__dirname, 'nope.jsonl')), []));
 
 test('readCwd returns the first cwd in the transcript', () => {
-  assert.equal(readCwd(file), 'G:/Drive/staex all 2026');
+  assert.equal(readCwd(file), 'G:/Drive/company drive');
   assert.equal(readCwd(join(__dirname, 'nope.jsonl')), null);
 });

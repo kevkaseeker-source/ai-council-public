@@ -21,7 +21,7 @@ const PALETTE = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#22c55e', '#14b8a6
 function buildUniverse({ bereiche = [], profile = [], learnings = [], agents = {}, agentCwd = {}, agentUrl = {}, flows = [], ordner = {}, opusInstances = [], git = null, syncByProfile = {}, tische = [], windowArea = { id: 'unbekannt' }, revealed = false, now = new Date() }) {
   const nodes = [], links = [], seen = new Set();
   const add = n => { if (!seen.has(n.id)) { seen.add(n.id); nodes.push({ paused: false, active: false, isNew: false, detail: null, ...n }); } };
-  const hide = windowArea.id === 'staex' && !revealed;
+  const hide = windowArea.id === 'work' && !revealed;
   const byProfil = new Map(profile.map(p => [p.id, p]));
   const visible = [], hidden = [];
   for (const b of bereiche) (hide && (!Array.isArray(b.pfade) || b.pfade.some(isPrivatePath)) ? hidden : visible).push(b);
