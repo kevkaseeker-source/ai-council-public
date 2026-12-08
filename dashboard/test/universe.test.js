@@ -7,7 +7,7 @@ const profile = [
 ];
 const bereiche = [
   { id: 'alpha', label: 'Alpha', profil: 'code', status: 'aktiv', extern: true, pfade: ['G:/Meine Ablage/Kevin\'s stuff/alpha'], ziele: [] },
-  { id: 'firma', label: 'Firma', profil: 'code', status: 'aktiv', extern: false, pfade: ['G:/Staex All 2026/x'], ziele: [] },
+  { id: 'firma', label: 'Firma', profil: 'code', status: 'aktiv', extern: false, pfade: ['G:/Company Drive/x'], ziele: [] },
   { id: 'ruhe', label: 'Ruhe', profil: null, status: 'pause', extern: true, pfade: [], ziele: [] },
 ];
 const learnings = [
@@ -66,7 +66,7 @@ test('learnings hang on areas of their profile, else on the council', () => {
 });
 
 test('company window hides private areas, their tasks and task texts', () => {
-  const u = buildUniverse({ bereiche, profile, learnings, agents, agentCwd, windowArea: { id: 'staex' }, revealed: false });
+  const u = buildUniverse({ bereiche, profile, learnings, agents, agentCwd, windowArea: { id: 'work' }, revealed: false });
   assert.ok(ids(u).includes('privat'));
   assert.ok(!ids(u).includes('b:alpha'));
   assert.equal(node(u, 'a:codex').activity, null);
@@ -77,14 +77,14 @@ test('company window hides private areas, their tasks and task texts', () => {
 });
 
 test('area with a later private path is hidden too', () => {
-  const mixed = [{ id: 'mix', label: 'Gemischt', profil: 'code', status: 'aktiv', extern: true, pfade: ['G:/Staex All 2026/a', 'C:/Users/x/geheim'], ziele: [{ text: 'Geheimziel' }] }];
-  const u = buildUniverse({ bereiche: mixed, profile, learnings: [], agents: {}, windowArea: { id: 'staex' }, revealed: false });
+  const mixed = [{ id: 'mix', label: 'Gemischt', profil: 'code', status: 'aktiv', extern: true, pfade: ['G:/Company Drive/a', 'C:/Users/x/geheim'], ziele: [{ text: 'Geheimziel' }] }];
+  const u = buildUniverse({ bereiche: mixed, profile, learnings: [], agents: {}, windowArea: { id: 'work' }, revealed: false });
   assert.deepEqual(ids(u), ['a:opus', 'council', 'privat']);
   assert.equal(JSON.stringify(u).includes('Geheimziel'), false);
 });
 
 test('revealed shows private areas again', () => {
-  const u = buildUniverse({ bereiche, profile, learnings, agents, agentCwd, windowArea: { id: 'staex' }, revealed: true });
+  const u = buildUniverse({ bereiche, profile, learnings, agents, agentCwd, windowArea: { id: 'work' }, revealed: true });
   assert.ok(ids(u).includes('b:alpha'));
   assert.ok(!ids(u).includes('privat'));
 });
@@ -101,7 +101,7 @@ test('opened folders hang under their area, never under hidden areas', () => {
   assert.equal(node(u, 'o:alpha/sub').kind, 'ordner');
   assert.equal(node(u, 'o:alpha/sub').group, 'alpha');
   assert.ok(u.links.some(l => l.source === 'o:alpha/sub/deep' && l.target === 'o:alpha/sub' && l.kind === 'ordner'));
-  const h = buildUniverse({ bereiche, profile, learnings: [], agents: {}, ordner, windowArea: { id: 'staex' }, revealed: false });
+  const h = buildUniverse({ bereiche, profile, learnings: [], agents: {}, ordner, windowArea: { id: 'work' }, revealed: false });
   assert.ok(!ids(h).some(id => id.startsWith('o:')));
 });
 
@@ -131,8 +131,8 @@ test('a learning for several profiles is a bridge between zones', () => {
 });
 
 test('tools belong to active visible areas and browser agents get matching tool task targets', () => {
-  const bs = [{ ...bereiche[0], pfade: ['C:/public'], werkzeuge: [{ name: 'Docs', url: 'https://docs.example.test/a' }], status: 'aktiv' }, { ...bereiche[1], pfade: ['G:/Staex private'] }];
-  const u = buildUniverse({ bereiche: bs, profile, agents, agentCwd: { codex: bs[0].pfade[0] }, agentUrl: { codex: 'https://docs.example.test/x' }, windowArea: { id: 'staex' } });
+  const bs = [{ ...bereiche[0], pfade: ['C:/public'], werkzeuge: [{ name: 'Docs', url: 'https://docs.example.test/a' }], status: 'aktiv' }, { ...bereiche[1], pfade: ['G:/Company private'] }];
+  const u = buildUniverse({ bereiche: bs, profile, agents, agentCwd: { codex: bs[0].pfade[0] }, agentUrl: { codex: 'https://docs.example.test/x' }, windowArea: { id: 'work' } });
   const tool = node(u, 'w:alpha:docs'); assert.equal(tool.kind, 'werkzeug'); assert.equal(tool.url, 'https://docs.example.test/a');
   assert.ok(u.links.some(l => l.kind === 'werkzeug' && l.source === tool.id && l.target === 'b:alpha'));
   assert.ok(u.links.some(l => l.kind === 'task' && l.source === 'a:codex' && l.target === tool.id));
@@ -147,8 +147,8 @@ test('paused areas do not expose tool nodes', () => {
 });
 
 test('fixed and detected flows merge, with hidden areas excluded', () => {
-  const bs = [{ ...bereiche[0], nutzt: [{ bereich: 'firma', was: 'Datensatz' }] }, { ...bereiche[1], pfade: ['G:/Staex private'] }];
-  const u = buildUniverse({ bereiche: bs, profile, agents: {}, flows: [{ from: 'alpha', to: 'firma', active: true }], windowArea: { id: 'staex' } });
+  const bs = [{ ...bereiche[0], nutzt: [{ bereich: 'firma', was: 'Datensatz' }] }, { ...bereiche[1], pfade: ['G:/Company private'] }];
+  const u = buildUniverse({ bereiche: bs, profile, agents: {}, flows: [{ from: 'alpha', to: 'firma', active: true }], windowArea: { id: 'work' } });
   assert.deepEqual(u.links.filter(l => l.kind === 'fluss'), []);
   const v = buildUniverse({ bereiche: [{ ...bs[0], nutzt: [{ bereich: 'web', was: 'Daten' }] }, { id: 'web', label: 'Web', status: 'aktiv', pfade: [] }], profile: [], flows: [{ from: 'alpha', to: 'web', active: true }] });
   assert.deepEqual(v.links.filter(l => l.kind === 'fluss').map(l => [l.source, l.target, l.active, l.label]), [['b:alpha', 'b:web', true, 'Daten']]);

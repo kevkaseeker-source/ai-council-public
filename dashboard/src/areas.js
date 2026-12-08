@@ -1,8 +1,8 @@
 'use strict';
 
 const DEFAULT_AREAS = [
-  { id: 'kevin', label: "Kevin's stuff", icon: '🟠', note: 'liegt auf dem Staex-Drive', match: ["kevin's stuff"] },
-  { id: 'staex', label: 'Staex', icon: '🏢', match: ['staex all 2026', 'g:/'] },
+  { id: 'kevin', label: "Kevin's stuff", icon: '🟠', note: 'liegt auf dem Firmen-Drive', match: ["kevin's stuff"] },
+  { id: 'work', label: 'Work', icon: '🏢', match: ['company drive', 'g:/'] },
   { id: 'privat', label: 'Privat', icon: '🔒', match: ['c:/users/'] },
 ];
 
@@ -20,7 +20,7 @@ function classify(path, areas = DEFAULT_AREAS) {
 function applyPrivacy(sessions, windowArea, { revealed = false, areaFilter = 'alle', areas = DEFAULT_AREAS } = {}) {
   return sessions.map(session => {
     const area = classify(session.cwd, areas);
-    const hidden = windowArea.id === 'staex' && !revealed && (area.id === 'kevin' || area.id === 'privat');
+    const hidden = windowArea.id === 'work' && !revealed && (area.id === 'kevin' || area.id === 'privat');
     const result = { ...session, area, hidden };
     if (hidden) {
       result.title = '🔒 Privat';
@@ -28,7 +28,7 @@ function applyPrivacy(sessions, windowArea, { revealed = false, areaFilter = 'al
     }
     return result;
   }).filter(session => {
-    if (areaFilter === 'staex') return session.area.id === 'staex';
+    if (areaFilter === 'work') return session.area.id === 'work';
     if (areaFilter === 'privat') return session.area.id === 'kevin' || session.area.id === 'privat';
     return true;
   });
@@ -36,7 +36,7 @@ function applyPrivacy(sessions, windowArea, { revealed = false, areaFilter = 'al
 
 function folderList({ workspacePath, favorites = [], sessions = [], revealed = false, areas = DEFAULT_AREAS }) {
   const currentArea = workspacePath ? classify(workspacePath, areas) : null;
-  const privateHidden = !!currentArea && currentArea.id === 'staex' && !revealed;
+  const privateHidden = !!currentArea && currentArea.id === 'work' && !revealed;
   const favoritePaths = favorites.map(p => normalize(p));
   const seen = new Set();
   const recent = [];
